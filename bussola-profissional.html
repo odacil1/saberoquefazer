@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bússola Profissional — Encontra o teu caminho remoto</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+
+:root{
+  --bg:#0e141b;
+  --surface:#182028;
+  --surface2:#202b35;
+  --gold:#cfa15e;
+  --gold-soft:#e6c589;
+  --teal:#5fada4;
+  --text:#edf1f4;
+  --muted:#93a2ae;
+  --border:rgba(255,255,255,0.09);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+  line-height:1.5;
+}
+
+.wrap{
+  max-width:720px;
+  margin:0 auto;
+  padding:40px 24px 80px;
+}
+
+h1,h2,h3{
+  font-family:'Fraunces',Georgia,serif;
+  font-weight:600;
+  letter-spacing:-0.01em;
+  margin:0;
+}
+
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--teal);
+  margin-bottom:10px;
+}
+
+/* ---------- Compass ---------- */
+.compass-wrap{
+  display:flex;
+  justify-content:center;
+  margin:8px 0 28px;
+}
+.compass{
+  width:88px;
+  height:88px;
+  position:relative;
+}
+.compass svg{ width:100%; height:100%; }
+.needle{
+  transform-origin:50px 50px;
+  transition:transform 0.6s cubic-bezier(.4,1.4,.4,1);
+}
+
+/* ---------- Cards / Screens ---------- */
+.screen{ display:none; }
+.screen.active{ display:block; animation:fadeIn 0.4s ease; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:32px;
+}
+
+.intro p{ color:var(--muted); font-size:15.5px; }
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:var(--gold);
+  color:#1a1206;
+  border:none;
+  padding:13px 26px;
+  border-radius:10px;
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:15px;
+  cursor:pointer;
+  transition:background 0.2s, transform 0.1s;
+}
+.btn:hover{ background:var(--gold-soft); }
+.btn:active{ transform:scale(0.98); }
+.btn:focus-visible{ outline:2px solid var(--teal); outline-offset:3px; }
+.btn.secondary{
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.btn.secondary:hover{ background:var(--surface2); }
+
+.progress-label{
+  text-align:center;
+  color:var(--muted);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  letter-spacing:0.06em;
+  margin-bottom:4px;
+}
+
+.question h2{ font-size:22px; margin-bottom:22px; text-align:center; }
+
+.options{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.option{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:16px 18px;
+  border-radius:10px;
+  font-size:15px;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color 0.15s, background 0.15s;
+}
+.option:hover{ border-color:var(--gold); background:#242f3a; }
+.option:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+
+.nav-row{
+  display:flex;
+  justify-content:space-between;
+  margin-top:26px;
+}
+
+/* ---------- Results ---------- */
+.result-intro{ text-align:center; margin-bottom:32px; }
+.result-intro p{ color:var(--muted); font-size:15px; }
+
+.match-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:26px 28px;
+  margin-bottom:18px;
+  position:relative;
+}
+.match-card.top{
+  border-color:var(--gold);
+  box-shadow:0 0 0 1px rgba(207,161,94,0.25);
+}
+.match-rank{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:6px;
+  display:block;
+}
+.match-card h3{ font-size:20px; margin-bottom:8px; }
+.match-card .roles{ color:var(--teal); font-size:13.5px; margin-bottom:14px; }
+.match-card p{ color:var(--muted); font-size:14.5px; margin:0 0 14px; }
+.meta-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--border);
+}
+.meta-item .label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:4px;
+}
+.meta-item .value{ font-size:13.5px; }
+
+.footer-note{
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  margin-top:30px;
+}
+
+@media (max-width:480px){
+  .wrap{ padding:28px 16px 60px; }
+  .card{ padding:24px 20px; }
+  .meta-grid{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="compass-wrap">
+    <div class="compass">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#2a3742" stroke-width="1.5"/>
+        <circle cx="50" cy="50" r="3" fill="#cfa15e"/>
+        <g class="needle" id="needle">
+          <polygon points="50,10 55,50 50,50 45,50" fill="#cfa15e"/>
+          <polygon points="50,90 45,50 50,50 55,50" fill="#5fada4"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="card intro">
+      <div class="eyebrow">Bússola Profissional</div>
+      <h1 style="font-size:28px; margin-bottom:14px;">Vamos descobrir qual trabalho remoto combina contigo</h1>
+      <p>Responde a estas perguntas com calma, sem pensar demais. Não há respostas certas ou erradas, só o que faz mais sentido para ti neste momento.</p>
+      <p>No fim vais ver as áreas de trabalho remoto que mais combinam com o teu perfil, com sugestões concretas de como começar.</p>
+      <button class="btn" onclick="startQuiz()">Começar ↦</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-label" id="progress-label">Pergunta 1 de 8</div>
+    <div class="card question">
+      <h2 id="question-text"></h2>
+      <div class="options" id="options-container"></div>
+      <div class="nav-row">
+        <button class="btn secondary" onclick="goBack()" id="back-btn">← Voltar</button>
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="screen-results">
+    <div class="result-intro">
+      <div class="eyebrow">O teu resultado</div>
+      <h1 style="font-size:26px; margin-bottom:10px;">As áreas que mais combinam contigo</h1>
+      <p>Estas são as 3 direções com melhor encaixe. Começa pela primeira, mas vale a pena olhar para as outras também.</p>
+    </div>
+    <div id="results-container"></div>
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn secondary" onclick="restartQuiz()">Refazer o questionário</button>
+    </div>
+    <div class="footer-note">Feito com carinho para te ajudar a encontrar o teu caminho. 🧭</div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "Preferes trabalhar diretamente com pessoas, ou mais concentrada nas tuas próprias tarefas?",
+    options: [
+      { label: "Diretamente com pessoas, a conversar e ajudar", scores: { suporte:3, saude:2, marketing:1 } },
+      { label: "Sozinha, focada nas minhas tarefas", scores: { dev:3, dados:3, design:1 } },
+      { label: "Um pouco dos dois", scores: { design:2, conteudo:2, marketing:2, saude:1 } }
+    ]
+  },
+  {
+    text: "Qual destas atividades te dá mais energia?",
+    options: [
+      { label: "Organizar informação, números ou processos", scores: { dados:3, saude:2, suporte:1 } },
+      { label: "Criar algo visual: imagens, cores, layouts", scores: { design:3 } },
+      { label: "Resolver problemas técnicos ou lógicos", scores: { dev:3, dados:1 } },
+      { label: "Escrever e explicar ideias com palavras", scores: { conteudo:3, marketing:1 } },
+      { label: "Cuidar de alguém ou apoiar uma pessoa", scores: { saude:3, suporte:2 } }
+    ]
+  },
+  {
+    text: "Como está o teu inglês hoje?",
+    options: [
+      { label: "Básico, ainda estou a aprender", scores: { suporte:1, saude:1, design:1 } },
+      { label: "Intermediário, consigo ler e entender bem", scores: { design:2, marketing:2, conteudo:1, dados:1 } },
+      { label: "Consigo conversar com alguma confiança", scores: { suporte:2, marketing:2, dev:1, dados:2 } },
+      { label: "Avançado ou fluente", scores: { dev:3, dados:2, marketing:2, conteudo:2 } }
+    ]
+  },
+  {
+    text: "Como te sentes a aprender programas ou ferramentas novas no computador?",
+    options: [
+      { label: "Adoro, gosto de explorar coisas novas", scores: { design:2, dev:3, dados:2 } },
+      { label: "Se for preciso, aprendo sem problema", scores: { suporte:2, marketing:2, saude:1, conteudo:1 } },
+      { label: "Prefiro usar o que já sei bem", scores: { saude:2, suporte:2 } }
+    ]
+  },
+  {
+    text: "Quanto tempo consegues dedicar a estudar antes de começar a trabalhar?",
+    options: [
+      { label: "Pouco tempo, menos de 3 meses", scores: { suporte:2, saude:1, conteudo:1 } },
+      { label: "Entre 3 e 6 meses", scores: { design:2, marketing:2, dados:1, saude:2 } },
+      { label: "Mais de 6 meses, sem pressa", scores: { dev:3, dados:2, design:1 } }
+    ]
+  },
+  {
+    text: "Destas tarefas do dia a dia, qual te atrai mais?",
+    options: [
+      { label: "Organizar uma folha de cálculo com dados", scores: { dados:3, saude:1 } },
+      { label: "Desenhar o layout de uma imagem ou site", scores: { design:3 } },
+      { label: "Responder a mensagens de clientes", scores: { suporte:3, marketing:1 } },
+      { label: "Escrever um texto ou publicação", scores: { conteudo:3, marketing:1 } },
+      { label: "Ajudar alguém a resolver um problema de saúde ou bem-estar", scores: { saude:3 } }
+    ]
+  },
+  {
+    text: "Preferes tarefas com rotina clara e previsível, ou com mais liberdade criativa?",
+    options: [
+      { label: "Rotina clara, sei exatamente o que fazer", scores: { suporte:2, dados:2, saude:2 } },
+      { label: "Liberdade criativa, gosto de decidir o caminho", scores: { design:3, conteudo:2, marketing:1 } },
+      { label: "Um equilíbrio entre as duas coisas", scores: { marketing:2, dev:1, dados:1 } }
+    ]
+  },
+  {
+    text: "Sobre a tua experiência em enfermagem: o que preferias?",
+    options: [
+      { label: "Aproveitar essa experiência numa área ligada à saúde", scores: { saude:4 } },
+      { label: "Começar completamente numa área nova", scores: { design:1, dev:1, dados:1, marketing:1, conteudo:1 } },
+      { label: "Tanto faz, o que importa é ser remoto e bem pago", scores: { suporte:1, marketing:1, dados:1 } }
+    ]
+  }
+];
+
+const profiles = {
+  design: {
+    title: "Design Gráfico / UI-UX",
+    roles: "Designer Gráfico Freelance · UI/UX Designer · Web Designer",
+    desc: "Trabalho visual e criativo, muito procurado remotamente por empresas e clientes em todo o mundo. Dá para começar com projetos pequenos no Brasil ou Portugal e crescer para clientes internacionais.",
+    english: "Intermédio (sobe com a prática)",
+    time: "3 a 6 meses de estudo focado",
+    course: "Certificado Google UX Design (Coursera, em português) + prática no Figma e Canva Design School"
+  },
+  dev: {
+    title: "Programação / Desenvolvimento Web",
+    roles: "Desenvolvedora Front-end · Programadora Júnior · No-code Developer",
+    desc: "Uma das áreas remotas mais bem pagas e com mais vagas internacionais. Exige mais estudo no início, mas o crescimento salarial costuma compensar.",
+    english: "Intermédio a avançado",
+    time: "6 a 12 meses de estudo",
+    course: "Curso em Vídeo (Gustavo Guanabara, gratuito) ou Rocketseat / DIO.me, depois freeCodeCamp para prática"
+  },
+  dados: {
+    title: "Análise de Dados",
+    roles: "Analista de Dados Júnior · Assistente de BI · Data Entry Analyst",
+    desc: "Boa opção para quem gosta de organização e números, com procura crescente e formação relativamente rápida.",
+    english: "Intermédio",
+    time: "3 a 6 meses de estudo",
+    course: "Certificado Google Data Analytics (Coursera, em português) + Excel e Power BI na Alura"
+  },
+  marketing: {
+    title: "Marketing Digital",
+    roles: "Social Media · Gestora de Tráfego · Assistente de Marketing",
+    desc: "Área com muitas vagas remotas para pequenas empresas e agências, boa porta de entrada e fácil de combinar com outros interesses.",
+    english: "Intermédio",
+    time: "2 a 4 meses de estudo",
+    course: "Google Digital Garage (gratuito) + RD University (gratuito, em português)"
+  },
+  suporte: {
+    title: "Suporte ao Cliente / Assistente Virtual",
+    roles: "Customer Support Remoto · Assistente Virtual · Atendimento Multilíngue",
+    desc: "Um dos caminhos remotos mais rápidos de começar, valoriza boa comunicação e organização, e é uma boa base para crescer para outras áreas depois.",
+    english: "Básico a intermédio, sobe rápido com a prática",
+    time: "1 a 3 meses para começar",
+    course: "Curso gratuito de Zendesk Support ou Google Workspace, e criar perfil em plataformas como Upwork ou Belay"
+  },
+  saude: {
+    title: "Saúde Remota (aproveitando a enfermagem)",
+    roles: "Assistente de Telessaúde · Codificação Médica (Medical Coding) · Gestão de Casos para Seguradoras",
+    desc: "Aproveita diretamente o teu curso e experiência em enfermagem, mas aplicado a funções remotas administrativas ou de apoio clínico à distância. É uma das áreas com melhor equilíbrio entre aproveitar o que já sabes e ganhar bem em inglês.",
+    english: "Intermédio a avançado (a codificação médica em inglês costuma exigir mais)",
+    time: "3 a 6 meses de estudo",
+    course: "Certificação de Medical Billing and Coding (AAPC ou AHIMA, em inglês) ou cursos de telessaúde em português como ponto de partida"
+  },
+  conteudo: {
+    title: "Redação / Criação de Conteúdo",
+    roles: "Copywriter · Redatora SEO · Criadora de Conteúdo para Marcas",
+    desc: "Boa opção para quem gosta de escrever e explicar ideias, com bastante procura em português e possibilidade de expandir para inglês depois.",
+    english: "Intermédio",
+    time: "2 a 4 meses de estudo",
+    course: "Curso de Copywriting da Hotmart Academy (gratuito) + prática de SEO writing"
+  }
+};
+
+let current = 0;
+const answers = [];
+
+function startQuiz(){
+  show('screen-quiz');
+  renderQuestion();
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  document.getElementById('progress-label').textContent = `Pergunta ${current+1} de ${questions.length}`;
+  document.getElementById('question-text').textContent = q.text;
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.label;
+    btn.onclick = () => selectOption(i);
+    container.appendChild(btn);
+  });
+  document.getElementById('back-btn').style.visibility = current === 0 ? 'hidden' : 'visible';
+
+  const angle = (current / questions.length) * 360;
+  document.getElementById('needle').setAttribute('transform', `rotate(${angle} 50 50)`);
+}
+
+function selectOption(i){
+  answers[current] = i;
+  const angle = ((current+1) / questions.length) * 360;
+  document.getElementById('needle').setAttribute('transform', `rotate(${angle} 50 50)`);
+  if(current < questions.length - 1){
+    current++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function goBack(){
+  if(current > 0){
+    current--;
+    renderQuestion();
+  }
+}
+
+function showResults(){
+  const scores = { design:0, dev:0, dados:0, marketing:0, suporte:0, saude:0, conteudo:0 };
+  answers.forEach((optIndex, qIndex) => {
+    const opt = questions[qIndex].options[optIndex];
+    Object.entries(opt.scores).forEach(([key, val]) => { scores[key] += val; });
+  });
+  const ranked = Object.entries(scores).sort((a,b) => b[1]-a[1]).slice(0,3);
+
+  const container = document.getElementById('results-container');
+  container.innerHTML = '';
+  ranked.forEach(([key], idx) => {
+    const p = profiles[key];
+    const div = document.createElement('div');
+    div.className = 'match-card' + (idx === 0 ? ' top' : '');
+    div.innerHTML = `
+      <span class="match-rank">${idx===0 ? '① Melhor encaixe' : idx===1 ? '② Também combina' : '③ Vale explorar'}</span>
+      <h3>${p.title}</h3>
+      <div class="roles">${p.roles}</div>
+      <p>${p.desc}</p>
+      <div class="meta-grid">
+        <div class="meta-item"><div class="label">Inglês necessário</div><div class="value">${p.english}</div></div>
+        <div class="meta-item"><div class="label">Tempo de preparação</div><div class="value">${p.time}</div></div>
+        <div class="meta-item" style="grid-column:1/-1;"><div class="label">Por onde começar</div><div class="value">${p.course}</div></div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  show('screen-results');
+}
+
+function restartQuiz(){
+  current = 0;
+  answers.length = 0;
+  document.getElementById('needle').setAttribute('transform', 'rotate(0 50 50)');
+  show('screen-intro');
+}
+</script>
+</body>
+</html>
